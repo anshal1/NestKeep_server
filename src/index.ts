@@ -1,5 +1,5 @@
 import express from "express";
-import { send_error, throw_err } from "./utils.js";
+import { log, send_error, throw_err } from "./utils.js";
 import path from "path";
 import {
     createWriteStream,
@@ -16,6 +16,11 @@ app.use(express.json({ limit: "20mb" }));
 if (!existsSync(path.join("backup"))) {
     mkdirSync(path.join("backup"));
 }
+
+app.get("/ping", (req, res) => {
+    log({ message: "Server pinged", type: "suc" });
+    res.status(200).json({ running: true });
+});
 
 app.post("/file-changed", async (req, res) => {
     const body = req.body as { absolute_path: string; last_updated_at: number };
@@ -49,6 +54,7 @@ app.post("/file-changed", async (req, res) => {
         res.json({ upload_file_data: false, path: body.absolute_path });
     } catch (err) {
         console.log(err);
+        log({ message: (err as Error).message, type: "err" });
         send_error(err, res);
     }
 });
@@ -56,6 +62,7 @@ app.post("/file-changed", async (req, res) => {
 app.post("/upload/:absolute_path", async (req, res) => {
     try {
         const absolute_path = decodeURI(req.params.absolute_path);
+        log({ message: `Creating backup for ${absolute_path}`, type: "suc" });
         // do not add extra overhead by checking if path exists or not, its already done by the above route
         const backup_pth = path.join("backup", absolute_path);
         await new Promise((resolve, reject) => {
@@ -67,9 +74,16 @@ app.post("/upload/:absolute_path", async (req, res) => {
             });
         });
     } catch (err) {
+        log({ message: (err as Error).message, type: "err" });
         console.log(err);
         send_error(err, res);
     }
+});
+
+app.get("/upload-complete/:absolute_path", (req, res) => {
+    const absolute_path = decodeURI(req.params.absolute_path);
+    log({ message: `Backup created for ${absolute_path}`, type: "suc" });
+    res.status(200).json({ msg: "Backup created successfully" });
 });
 
 app.listen(5000, async () => {
