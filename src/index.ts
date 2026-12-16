@@ -9,12 +9,17 @@ import {
     writeFileSync,
 } from "fs";
 import { pipeline } from "stream";
+import { dirname } from "path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const app = express();
 app.use(express.json({ limit: "20mb" }));
-
-if (!existsSync(path.join("backup"))) {
-    mkdirSync(path.join("backup"));
+const backup_path = path.join(__dirname, "../backup");
+if (!existsSync(backup_path)) {
+    mkdirSync(backup_path);
 }
 
 app.get("/ping", (req, res) => {
@@ -29,7 +34,7 @@ app.post("/file-changed", async (req, res) => {
             throw_err("Absolute path and last updated at is required");
             return;
         }
-        const backup_pth = path.join("backup", body.absolute_path);
+        const backup_pth = path.join(backup_path, body.absolute_path);
         if (!existsSync(path.dirname(backup_pth))) {
             mkdirSync(path.dirname(backup_pth), { recursive: true });
         }
@@ -63,7 +68,7 @@ app.post("/upload/:absolute_path", async (req, res) => {
         const absolute_path = decodeURI(req.params.absolute_path);
         log({ message: `Creating backup for ${absolute_path}`, type: "suc" });
         // do not add extra overhead by checking if path exists or not, its already done by the above route
-        const backup_pth = path.join("backup", absolute_path);
+        const backup_pth = path.join(backup_path, absolute_path);
         await new Promise((resolve, reject) => {
             pipeline(req, createWriteStream(backup_pth), (err) => {
                 if (err) {
