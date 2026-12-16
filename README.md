@@ -59,7 +59,7 @@ npm start       # run the compiled JavaScript
 | Method | Endpoint                          | Description                                              | Request Body / Params                                                                                                             | Response                                                                                                                     |
 | ------ | --------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `GET`  | `/ping`                           | Simple health check.                                     | –                                                                                                                                 | `{ running: true }` (HTTP 200)                                                                                               |
-| `POST` | `/file-changed`                   | Checks if a file has been updated since the last backup. | JSON: `{ absolute_path: string, last_updated_at: number }`                                                                        | `{ upload_file_data: true, path: string }` (if unchanged) <br> `{ upload_file_data: false, path: string }` (if needs backup) |
+| `POST` | `/file-changed`                   | Checks if a file has been updated since the last backup. | JSON: `{ absolute_path: string, last_updated_at: number }`                                                                        | `{ upload_file_data: false, path: string }` (if unchanged) <br> `{ upload_file_data: true, path: string }` (if needs backup) |
 | `POST` | `/upload/:absolute_path`          | Streams the incoming file data to the backup location.   | Parameter `:absolute_path` (URL‑decoded) <br> Request body: raw file stream (e.g., `multipart/form-data` or any streaming client) | `{ msg: "Chunk written successfully" }` (HTTP 200)                                                                           |
 | `GET`  | `/upload-complete/:absolute_path` | Confirms that the backup for the given path is complete. | Parameter `:absolute_path` (URL‑decoded)                                                                                          | `{ msg: "Backup created successfully" }` (HTTP 200)                                                                          |
 
@@ -99,6 +99,6 @@ Contributions are welcome! Please open an issue or submit a pull request.
 
 ## License
 
-This project is licensed under the **MIT License** – see the `LICENSE` file for details.
+This project is licensed under the **MIT License**.
 
 ---
