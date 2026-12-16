@@ -43,7 +43,6 @@ app.post("/file-changed", async (req, res) => {
         const stat = statSync(backup_pth);
         const backup_update_date = stat.mtimeMs;
         const original_update_date = body.last_updated_at;
-        // if backup updated 1 hr ago then update the backup again
         if (original_update_date >= backup_update_date) {
             return res.json({
                 upload_file_data: true,
